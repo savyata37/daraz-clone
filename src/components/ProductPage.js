@@ -976,22 +976,43 @@
 
 
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import styles from './css/ProductPage.module.css';
 import DynamicPrice from './DynamicPrice';
 
-function ProductPage({ addToCart }) {
+async function fetchProductReviews(productId) {
+  const response = await fetch(`/api/products/${encodeURIComponent(productId)}/reviews`);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Unable to load product feedback.');
+  return data;
+}
+
+function ProductPage({ addToCart, user, onProductUpdated }) {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState(null);
   const [latestPrice, setLatestPrice] = useState(null); // ✅ dynamic price
+  const [hasAddedToCart, setHasAddedToCart] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [averageRating, setAverageRating] = useState(0);
+  const [reviewRating, setReviewRating] = useState('5');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewError, setReviewError] = useState('');
+  const [reviewStatus, setReviewStatus] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState(null);
+  const [editError, setEditError] = useState('');
+  const [editStatus, setEditStatus] = useState('');
+  const [isSavingProduct, setIsSavingProduct] = useState(false);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
-    fetch('http://localhost:5000/products')
+    fetch('/products')
       .then(res => {
         if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
         return res.json();
@@ -1012,16 +1033,133 @@ function ProductPage({ addToCart }) {
       .finally(() => setLoading(false));
   }, [id]);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchProductReviews(id)
+      .then((data) => {
+        if (cancelled) return;
+        setReviews(data.reviews);
+        setReviewCount(data.count);
+        setAverageRating(data.averageRating);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error('Failed to load product feedback:', err);
+          setReviewError('Product feedback could not be loaded.');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
   // Handlers to adjust quantity within bounds
   const increaseQty = () => {
     if (product && quantity < product.stock_left) {
       setQuantity(quantity + 1);
+      setHasAddedToCart(false);
     }
   };
 
   const decreaseQty = () => {
     if (quantity > 1) {
       setQuantity(quantity - 1);
+      setHasAddedToCart(false);
+    }
+  };
+
+  const handleAddToCart = () => {
+    addToCart({
+      ...product,
+      dynamicPrice: latestPrice ?? product.selling_price,
+      quantity,
+    });
+    setHasAddedToCart(true);
+  };
+
+  const handleEditProduct = () => {
+    setEditForm({
+      product_name: product.product_name || '',
+      product_category: product.product_category || '',
+      brand_name: product.brand_name || '',
+      image: product.image || '',
+      description: product.description || '',
+      base_price: String(product.base_price ?? ''),
+      selling_price: String(product.selling_price ?? ''),
+      stock_left: String(product.stock_left ?? ''),
+      restock_threshold: String(product.restock_threshold ?? 0),
+    });
+    setEditError('');
+    setEditStatus('');
+    setIsEditing(true);
+  };
+
+  const handleEditChange = (event) => {
+    setEditForm({ ...editForm, [event.target.name]: event.target.value });
+    setEditError('');
+  };
+
+  const handleProductSave = async (event) => {
+    event.preventDefault();
+    setEditError('');
+    setEditStatus('');
+    setIsSavingProduct(true);
+    try {
+      const response = await fetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...editForm,
+          base_price: Number(editForm.base_price),
+          selling_price: Number(editForm.selling_price),
+          stock_left: Number(editForm.stock_left),
+          restock_threshold: Number(editForm.restock_threshold),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to update product.');
+
+      setProduct(data.product);
+      setLatestPrice(Number(data.product.selling_price));
+      setIsEditing(false);
+      setEditStatus('Product details saved.');
+      await onProductUpdated();
+    } catch (err) {
+      setEditError(err.message || 'Unable to update product.');
+    } finally {
+      setIsSavingProduct(false);
+    }
+  };
+
+  const handleReviewSubmit = async (event) => {
+    event.preventDefault();
+    setReviewError('');
+    setReviewStatus('');
+    setIsSubmittingReview(true);
+
+    try {
+      const response = await fetch(`/api/products/${encodeURIComponent(id)}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rating: Number(reviewRating),
+          comment: reviewComment,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to save your feedback.');
+
+      const updatedReviews = await fetchProductReviews(id);
+      setReviews(updatedReviews.reviews);
+      setReviewCount(updatedReviews.count);
+      setAverageRating(updatedReviews.averageRating);
+      setReviewComment('');
+      setReviewStatus('Thanks for sharing your feedback.');
+    } catch (err) {
+      console.error('Product feedback submission error:', err);
+      setReviewError(err.message || 'Unable to save your feedback.');
+    } finally {
+      setIsSubmittingReview(false);
     }
   };
 
@@ -1068,31 +1206,158 @@ function ProductPage({ addToCart }) {
 
           <p><b>Stock:</b> {product.stock_left}</p>
 
-          <div className={styles.quantityControls}>
-            <button onClick={decreaseQty} disabled={quantity <= 1}>-</button>
-            <span className={styles.quantity}>{quantity}</span>
-            <button onClick={increaseQty} disabled={quantity >= product.stock_left}>+</button>
-          </div>
-
-          <button
-            className={styles.button}
-            onClick={() =>
-              addToCart({
-                ...product,
-                dynamicPrice: latestPrice ?? product.selling_price, // ✅ pass dynamicPrice
-                quantity,
-              })
-            }
-            disabled={product.stock_left < 1 || latestPrice === null}
-          >
-            {product.stock_left < 1
-              ? 'Out of Stock'
-              : latestPrice === null
-              ? 'Loading Price...'
-              : 'Add to Cart'}
-          </button>
+          {user && user.role === 'admin' ? (
+            <div className={styles.adminActions}>
+              <button type="button" className={styles.editButton} onClick={handleEditProduct}>
+                Edit product
+              </button>
+              {editStatus && <p className={styles.editStatus} role="status">{editStatus}</p>}
+              {isEditing && editForm && (
+                <form className={styles.editForm} onSubmit={handleProductSave}>
+                  <h2>Edit product details</h2>
+                  <label>
+                    Product name
+                    <input name="product_name" value={editForm.product_name} onChange={handleEditChange} required />
+                  </label>
+                  <label>
+                    Category
+                    <input name="product_category" value={editForm.product_category} onChange={handleEditChange} required />
+                  </label>
+                  <label>
+                    Brand
+                    <input name="brand_name" value={editForm.brand_name} onChange={handleEditChange} />
+                  </label>
+                  <label>
+                    Image path or URL
+                    <input name="image" value={editForm.image} onChange={handleEditChange} />
+                  </label>
+                  <label>
+                    Cost price
+                    <input name="base_price" type="number" min="0" step="0.01" value={editForm.base_price} onChange={handleEditChange} required />
+                  </label>
+                  <label>
+                    Selling price
+                    <input name="selling_price" type="number" min="0.01" step="0.01" value={editForm.selling_price} onChange={handleEditChange} required />
+                  </label>
+                  <label>
+                    Stock
+                    <input name="stock_left" type="number" min="0" step="1" value={editForm.stock_left} onChange={handleEditChange} required />
+                  </label>
+                  <label>
+                    Restock alert threshold
+                    <input name="restock_threshold" type="number" min="0" step="1" value={editForm.restock_threshold} onChange={handleEditChange} required />
+                  </label>
+                  <label className={styles.editDescription}>
+                    Description
+                    <textarea name="description" rows={4} value={editForm.description} onChange={handleEditChange} />
+                  </label>
+                  {editError && <p className={styles.editError} role="alert">{editError}</p>}
+                  <div className={styles.editActions}>
+                    <button type="submit" className={styles.editButton} disabled={isSavingProduct}>
+                      {isSavingProduct ? 'Saving…' : 'Save changes'}
+                    </button>
+                    <button type="button" className={styles.cancelButton} onClick={() => setIsEditing(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className={styles.quantityControls}>
+                <button onClick={decreaseQty} disabled={quantity <= 1}>-</button>
+                <span className={styles.quantity}>{quantity}</span>
+                <button onClick={increaseQty} disabled={quantity >= product.stock_left}>+</button>
+              </div>
+              <button
+                className={`${styles.button} ${hasAddedToCart ? styles.addedButton : ''}`}
+                onClick={handleAddToCart}
+                disabled={product.stock_left < 1 || latestPrice === null}
+                aria-live="polite"
+              >
+                {hasAddedToCart
+                  ? 'Added to Cart ✓'
+                  : product.stock_left < 1
+                  ? 'Out of Stock'
+                  : latestPrice === null
+                  ? 'Loading Price...'
+                  : 'Add to Cart'}
+              </button>
+            </>
+          )}
         </div>
       </div>
+      <section className={styles.reviews} aria-labelledby="reviews-heading">
+        <div className={styles.reviewsHeading}>
+          <div>
+            <p className={styles.sectionKicker}>SHOPPER VOICES</p>
+            <h2 id="reviews-heading">Product feedback</h2>
+          </div>
+          <p className={styles.reviewSummary}>
+            <strong>{averageRating.toFixed(1)} / 5</strong>
+            <span>{reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</span>
+          </p>
+        </div>
+
+        {user && user.role !== 'admin' ? (
+          <form className={styles.reviewForm} onSubmit={handleReviewSubmit}>
+            <label htmlFor="review-rating">Your rating</label>
+            <select
+              id="review-rating"
+              value={reviewRating}
+              onChange={(event) => setReviewRating(event.target.value)}
+            >
+              <option value="5">★★★★★ - Excellent</option>
+              <option value="4">★★★★ - Good</option>
+              <option value="3">★★★ - Average</option>
+              <option value="2">★★ - Poor</option>
+              <option value="1">★ - Very poor</option>
+            </select>
+            <label htmlFor="review-comment">Share your experience</label>
+            <textarea
+              id="review-comment"
+              value={reviewComment}
+              onChange={(event) => setReviewComment(event.target.value)}
+              maxLength={2000}
+              rows={4}
+              placeholder="What did you think about this product?"
+              required
+            />
+            {reviewError && <p className={styles.reviewError} role="alert">{reviewError}</p>}
+            {reviewStatus && <p className={styles.reviewStatus} role="status">{reviewStatus}</p>}
+            <button type="submit" className={styles.reviewSubmit} disabled={isSubmittingReview}>
+              {isSubmittingReview ? 'Submitting…' : 'Submit feedback'}
+            </button>
+          </form>
+        ) : (
+          <p className={styles.reviewPrompt}>
+            <Link to="/signin">Sign in</Link> to leave product feedback.
+          </p>
+        )}
+
+        {reviewError && !user && <p className={styles.reviewError} role="alert">{reviewError}</p>}
+        <div className={styles.reviewList}>
+          {reviews.length === 0 ? (
+            <p className={styles.noReviews}>No feedback yet. Be the first to share your experience.</p>
+          ) : (
+            reviews.map((review) => (
+              <article className={styles.review} key={review.review_id}>
+                <div className={styles.reviewMeta}>
+                  <strong>{review.reviewer_name}</strong>
+                  <span className={styles.reviewStars} aria-label={`${review.rating} out of 5 stars`}>
+                    {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                  </span>
+                  <time dateTime={review.created_at}>
+                    {new Date(review.created_at).toLocaleDateString()}
+                  </time>
+                </div>
+                <p>{review.comment}</p>
+              </article>
+            ))
+          )}
+        </div>
+      </section>
     </div>
   );
 }

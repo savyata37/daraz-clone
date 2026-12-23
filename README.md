@@ -1,5 +1,40 @@
 # Getting Started with Create React App
 
+## Docker PostgreSQL setup
+
+Copy `.env.example` to `.env`, then set a unique `ADMIN_PASSWORD` and random
+`SESSION_SECRET` before starting the app. The configured `ADMIN_EMAIL` is
+created/promoted as the administrator at startup; the password stays in the
+ignored `.env` file. Set `COOKIE_SECURE=true` when serving over HTTPS.
+
+Start the app and PostgreSQL database:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000. PostgreSQL is available on localhost:5432.
+
+The first startup creates the `users` and `products` tables and seeds them from
+`src/USERID.csv` and `public/inventory.json`. Data is persisted in the
+`daraz-postgres` Docker volume.
+
+Customers can leave one 1–5 star feedback entry per product after signing in.
+Feedback is visible on each product detail page. The administrator can open
+`/admin` to add products, add stock, and view customer orders in a table with
+the signed-in customer's name, email, purchased items, status, and total.
+Administrators can also edit product details from the product detail page;
+cart controls are hidden for administrator accounts. This project’s checkout is
+a demo flow and does not process real payments.
+Orders placed before buyer accounts were attached may show as customer
+unavailable in the dashboard.
+
+Stop the containers:
+
+```bash
+docker compose down
+```
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts

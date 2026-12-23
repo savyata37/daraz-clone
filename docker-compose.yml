@@ -1,0 +1,36 @@
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-daraz}
+      POSTGRES_USER: ${POSTGRES_USER:-daraz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-daraz}
+    ports:
+      - "5432:5432"
+    volumes:
+      - daraz-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-daraz} -d ${POSTGRES_DB:-daraz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - "3000:3000"
+
+volumes:
+  daraz-postgres:

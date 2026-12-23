@@ -236,45 +236,31 @@ import { useNavigate } from 'react-router-dom';
 import styles from './css/Cart.module.css';
 
 function Cart({ cart, setCart, isLoggedIn }) {
-  const [quantities, setQuantities] = useState(cart.map(() => 1));
   const [isPaying, setIsPaying] = useState(false);
   const navigate = useNavigate();
 
   const updateQuantity = (idx, delta) => {
-    setQuantities((prev) => {
-      const updated = [...prev];
-      updated[idx] = Math.max(1, updated[idx] + delta);
-      return updated;
-    });
+    setCart((previousCart) =>
+      previousCart.map((item, index) =>
+        index === idx
+          ? { ...item, quantity: Math.max(1, (Number(item.quantity) || 1) + delta) }
+          : item
+      )
+    );
   };
 
   const total = cart
     .reduce(
-      (sum, p, idx) =>
-        sum + parseFloat(p.dynamicPrice || p.selling_price || 0) * quantities[idx],
+      (sum, p) =>
+        sum + parseFloat(p.dynamicPrice || p.selling_price || 0) * (Number(p.quantity) || 1),
       0
     )
     .toFixed(2);
 
-  // ✅ Updated: remove both product and its quantity
   function handleRemoveFromCart(productIdToRemove) {
-    setCart((prevCart) => {
-      const indexToRemove = prevCart.findIndex(item => item.product_id === productIdToRemove);
-      if (indexToRemove === -1) return prevCart;
-
-      // Remove product from cart
-      const newCart = [...prevCart];
-      newCart.splice(indexToRemove, 1);
-
-      // Remove quantity at same index
-      setQuantities((prevQty) => {
-        const newQty = [...prevQty];
-        newQty.splice(indexToRemove, 1);
-        return newQty;
-      });
-
-      return newCart;
-    });
+    setCart((previousCart) =>
+      previousCart.filter((item) => (item.product_id || item.id) !== productIdToRemove)
+    );
   }
 
   const handlePay = async () => {
@@ -286,29 +272,30 @@ function Cart({ cart, setCart, isLoggedIn }) {
 
     setIsPaying(true);
 
-    const payload = cart.map((item, idx) => ({
-      id: item.product_id,
+    const payload = cart.map((item) => ({
+      id: item.product_id || item.id,
       name: item.product_name,
       price: item.dynamicPrice || item.selling_price,
-      quantity: quantities[idx],
+      quantity: Number(item.quantity) || 1,
     }));
 
     try {
-      const res = await fetch('http://localhost:5000/checkout', {
+      const res = await fetch('/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cart: payload }),
       });
+      const data = await res.json();
 
-      if (res.ok) {
-        alert('✅ Payment successful! Cart cleared.');
+      if (res.ok && data.success) {
+        alert(`Order #${data.orderId} placed. This demo checkout does not process a real payment.`);
         setCart([]);
-        setQuantities([]); // clear quantities too
       } else {
-        alert('❌ Something went wrong during checkout.');
+        alert(data.error || 'Unable to place your order. Please try again.');
       }
     } catch (err) {
-      alert('❌ Network error.');
+      console.error('Checkout error:', err);
+      alert('Unable to connect to checkout. Please try again.');
     } finally {
       setIsPaying(false);
     }
@@ -321,7 +308,7 @@ function Cart({ cart, setCart, isLoggedIn }) {
         {cart.length === 0 && <p>No items added yet.</p>}
 
         {cart.map((p, idx) => (
-          <div key={idx} className={styles.item}>
+          <div key={p.product_id || p.id} className={styles.item}>
             <img
               src={p.image || "/fallback.jpg"}
               alt={p.product_name || "Product"}
@@ -332,7 +319,7 @@ function Cart({ cart, setCart, isLoggedIn }) {
                 {p.product_name}
                 <button
                   className={styles.deleteButton}
-                  onClick={() => handleRemoveFromCart(p.product_id)}
+                  onClick={() => handleRemoveFromCart(p.product_id || p.id)}
                   aria-label={`Remove ${p.product_name} from cart`}
                 >
                   &times;
@@ -343,7 +330,7 @@ function Cart({ cart, setCart, isLoggedIn }) {
               </p>
               <div className={styles.quantityControls}>
                 <button onClick={() => updateQuantity(idx, -1)}>-</button>
-                <span className={styles.quantity}>{quantities[idx]}</span>
+                <span className={styles.quantity}>{Number(p.quantity) || 1}</span>
                 <button onClick={() => updateQuantity(idx, 1)}>+</button>
               </div>
             </div>
@@ -358,8 +345,9 @@ function Cart({ cart, setCart, isLoggedIn }) {
               className={styles.payButton}
               disabled={isPaying}
             >
-              {isPaying ? 'Processing...' : 'Pay'}
+              {isPaying ? 'Placing order...' : 'Place order'}
             </button>
+            <p>Demo checkout only. No real payment will be processed.</p>
           </>
         )}
       </div>

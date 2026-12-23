@@ -236,7 +236,7 @@
 
 //     async function fetchPrice() {
 //       try {
-//         const res = await fetch(`http://localhost:5000/api/pricing/${productId}`, {
+//         const res = await fetch(`/api/pricing/${productId}`, {
 //           signal: controller.signal,
 //         });
 //         if (!res.ok) throw new Error(`HTTP ${res.status}`);

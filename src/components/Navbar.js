@@ -392,10 +392,16 @@ function Navbar({ cartCount, products, user, setUser, setIsLoggedIn }) {
     setShowResults(false);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('user');
-    setUser(null);
-    setIsLoggedIn(false);
+  const handleLogout = async () => {
+    try {
+      const response = await fetch('/signout', { method: 'POST' });
+      if (!response.ok) throw new Error(`Signout failed (${response.status})`);
+      setUser(null);
+      setIsLoggedIn(false);
+    } catch (err) {
+      console.error('Signout error:', err);
+      alert('Unable to sign out. Please try again.');
+    }
   };
 
   return (
@@ -441,6 +447,7 @@ function Navbar({ cartCount, products, user, setUser, setIsLoggedIn }) {
         {user ? (
           <>
             <span style={{ marginRight: '10px' }}>Hello, {user.name}</span>
+            {user.role === 'admin' && <Link to="/admin">Admin</Link>}
             <button onClick={handleLogout} className={styles.logoutButton}>Logout</button>
           </>
         ) : (

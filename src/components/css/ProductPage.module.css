@@ -74,11 +74,117 @@
   cursor: pointer;
   margin-top: 20px;
   width: fit-content;
+  transition: background-color 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #e24600;
+}
+
+.addedButton,
+.addedButton:hover:not(:disabled) {
+  background-color: #2e7d32;
 }
 
 .button:disabled {
   background-color: #ccc;
   cursor: not-allowed;
+}
+
+.adminActions {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.editButton,
+.cancelButton {
+  min-height: 42px;
+  width: fit-content;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editButton {
+  background: #d84435;
+}
+
+.editButton:hover:not(:disabled) {
+  background: #b93227;
+}
+
+.editButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.cancelButton {
+  background: #626976;
+}
+
+.editForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  max-width: 620px;
+  padding: 18px;
+  border: 1px solid #e8eaf0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.editForm h2,
+.editDescription,
+.editError,
+.editActions {
+  grid-column: 1 / -1;
+}
+
+.editForm h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.editForm label {
+  display: grid;
+  gap: 6px;
+  color: #424752;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.editForm input,
+.editForm textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid #dfe2e7;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.editForm textarea {
+  resize: vertical;
+}
+
+.editActions {
+  display: flex;
+  gap: 10px;
+}
+
+.editError,
+.editStatus {
+  margin: 0;
+  color: #a72e27;
+}
+
+.editStatus {
+  color: #276542;
 }
 
 .quantityControls {
@@ -117,4 +223,200 @@
   min-width: 24px;
   text-align: center;
   user-select: none;
+}
+
+.reviews {
+  max-width: 1100px;
+  margin: 48px auto 20px;
+  padding: 28px;
+  border: 1px solid #e8eaf0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(27, 33, 45, 0.05);
+}
+
+.reviewsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eceef1;
+}
+
+.sectionKicker {
+  margin: 0 0 6px;
+  color: #d84435;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.reviewsHeading h2 {
+  margin: 0;
+  color: #242832;
+  font-size: 1.5rem;
+}
+
+.reviewSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  margin: 0;
+  color: #747983;
+  font-size: 0.87rem;
+}
+
+.reviewSummary strong {
+  color: #d84435;
+  font-size: 1.25rem;
+}
+
+.reviewForm {
+  display: grid;
+  gap: 9px;
+  max-width: 620px;
+  margin: 24px 0;
+}
+
+.reviewForm label {
+  margin-top: 5px;
+  color: #343841;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.reviewForm select,
+.reviewForm textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dfe2e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #20232a;
+  font: inherit;
+}
+
+.reviewForm textarea {
+  resize: vertical;
+}
+
+.reviewForm select:focus,
+.reviewForm textarea:focus {
+  border-color: #ed5947;
+  outline: 3px solid rgba(237, 89, 71, 0.13);
+}
+
+.reviewSubmit {
+  justify-self: start;
+  min-height: 42px;
+  margin-top: 5px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #e94337;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reviewSubmit:hover:not(:disabled) {
+  background: #d9362c;
+}
+
+.reviewSubmit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.reviewPrompt,
+.noReviews {
+  margin: 20px 0;
+  color: #747983;
+  font-size: 0.92rem;
+}
+
+.reviewPrompt a {
+  color: #d83b30;
+  font-weight: 700;
+}
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+}
+
+.review {
+  padding: 18px 0;
+  border-top: 1px solid #eceef1;
+}
+
+.reviewMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #343841;
+  font-size: 0.9rem;
+}
+
+.reviewMeta time {
+  margin-left: auto;
+  color: #878c95;
+  font-size: 0.82rem;
+}
+
+.reviewStars {
+  color: #d98b18;
+  letter-spacing: 0.08em;
+}
+
+.review > p {
+  margin: 10px 0 0;
+  color: #555b66;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.reviewError,
+.reviewStatus {
+  margin: 5px 0;
+  font-size: 0.88rem;
+}
+
+.reviewError {
+  color: #a72e27;
+}
+
+.reviewStatus {
+  color: #276542;
+}
+
+@media (max-width: 700px) {
+  .reviews {
+    margin: 32px 0 16px;
+    padding: 22px 18px;
+  }
+
+  .reviewsHeading {
+    align-items: flex-start;
+  }
+
+  .editForm {
+    grid-template-columns: 1fr;
+  }
+
+  .editForm h2,
+  .editDescription,
+  .editError,
+  .editActions {
+    grid-column: auto;
+  }
+
+  .reviewMeta time {
+    width: 100%;
+    margin-left: 0;
+  }
 }

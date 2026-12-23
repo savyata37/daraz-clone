@@ -1,345 +1,110 @@
-
-
-// import React, { useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import styles from './css/SignForm.module.css';
-
-// function SignIn({ setIsLoggedIn }) {
-//   const [form, setForm] = useState({ email: '', password: '' });
-//   const navigate = useNavigate();
-
-//   const handleChange = (e) => {
-//     setForm({ ...form, [e.target.name]: e.target.value });
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     // Your existing login logic here
-//   };
-
-//   return (
-//     <>
-//       <div className="page">
-//         <form className={styles.form} onSubmit={handleSubmit}>
-//           <h2>Login</h2>
-
-//           <p>
-//             <label><b>Email{'\u00A0'.repeat(9)}</b></label>
-//             <input
-//               name="email"
-//               type="email"
-//               value={form.email}
-//               onChange={handleChange}
-//               placeholder="Email"
-//               required
-//               autoComplete="email"
-//             />
-//           </p>
-
-//           <p>
-//             <label><b>Password{'\u00A0'.repeat(6)}</b></label>
-//             <input
-//               name="password"
-//               type="password"
-//               value={form.password}
-//               onChange={handleChange}
-//               placeholder="Password"
-//               required
-//               autoComplete="current-password"
-//             />
-//           </p>
-
-//           <button type="submit" className={styles['submit-button']}>
-//             Login
-//           </button>
-//         </form>
-
-//         <footer style={{ background: "#f9f9f9", padding: "2px", marginTop: "4rem" }}>
-//           <p style={{ textAlign: 'center', color: '#666' }}>© 2025 YourSite. All rights reserved.</p>
-//         </footer>
-//       </div>
-//     </>
-//   );
-// }
-
-// export default SignIn;
-
-
-
-
-// function SignIn({ setIsLoggedIn }) {
-//   const [form, setForm] = useState({ email: '', password: '' });
-//   const navigate = useNavigate();
-
-//   const handleChange = (e) => {
-//     setForm({ ...form, [e.target.name]: e.target.value });
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-
-//     try {
-//       const res = await fetch('http://localhost:5000/signin', {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify(form),
-//       });
-
-//       const data = await res.json();
-
-//       if (res.ok && data.success) {
-//         setIsLoggedIn(true);
-//         navigate('/');
-//       } else {
-//         alert(data.message || 'Login failed. Please try again.');
-//       }
-//     } catch (err) {
-//       console.error('Login error:', err);
-//       alert('An error occurred while logging in.');
-//     }
-//   };
-
-//   if (res.ok && data.success) {
-//   setIsLoggedIn(true);
-//   localStorage.setItem('user', JSON.stringify(data.user)); // store user
-//   navigate('/');
-// }
-
-// import React, { useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import styles from './css/SignForm.module.css';
-
-
-// function SignIn({ setIsLoggedIn }) {
-//   const [form, setForm] = useState({ email: '', password: '' });
-//   const navigate = useNavigate();
-
-//   const handleChange = (e) => {
-//     setForm({ ...form, [e.target.name]: e.target.value });
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-
-//     try {
-//       const res = await fetch('http://localhost:5000/signin', {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify(form),
-//       });
-
-//       const data = await res.json();
-
-//       if (res.ok && data.success) {
-//         setIsLoggedIn(true);
-//         localStorage.setItem('user', JSON.stringify(data.user)); // Save user to localStorage
-//         navigate('/');
-//       } else {
-//         alert(data.message || 'Login failed. Please try again.');
-//       }
-//     } catch (err) {
-//       console.error('Login error:', err);
-//       alert('An error occurred while logging in.');
-//     }
-//   };
-//   return (
-//     <div className="page">
-//       <form className={styles.form} onSubmit={handleSubmit}>
-//         <h2>Login</h2>
-
-//         <p>
-//           <label><b>Email{'\u00A0'.repeat(9)}</b></label>
-//           <input
-//             name="email"
-//             type="email"
-//             value={form.email}
-//             onChange={handleChange}
-//             placeholder="Email"
-//             required
-//             autoComplete="email"
-//           />
-//         </p>
-
-//         <p>
-//           <label><b>Password{'\u00A0'.repeat(6)}</b></label>
-//           <input
-//             name="password"
-//             type="password"
-//             value={form.password}
-//             onChange={handleChange}
-//             placeholder="Password"
-//             required
-//             autoComplete="current-password"
-//           />
-//         </p>
-
-//         <button type="submit" className={styles['submit-button']}>
-//           Login
-//         </button>
-//       </form>
-
-//       <footer style={{ background: "#f9f9f9", padding: "2px", marginTop: "4rem" }}>
-//         <p style={{ textAlign: 'center', color: '#666' }}>© 2025 YourSite. All rights reserved.</p>
-//       </footer>
-//     </div>
-//   );
-// }
-
-// export default SignIn;
-
-
-
-// import React, { useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import styles from './css/SignForm.module.css';
-
-// function SignIn({ setIsLoggedIn, setUser }) {
-//   const [form, setForm] = useState({ email: '', password: '' });
-//   const navigate = useNavigate();
-
-//   const handleChange = (e) => {
-//     setForm({ ...form, [e.target.name]: e.target.value });
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-
-//     try {
-//       const res = await fetch('http://localhost:5000/signin', {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify(form),
-//       });
-
-//       const data = await res.json();
-
-//       if (res.ok && data.success) {
-//         localStorage.setItem('user', JSON.stringify(data.user));
-//         setUser(data.user);
-//         setIsLoggedIn(true);
-//         navigate('/');
-//       } else {
-//         alert(data.message || 'Login failed. Please try again.');
-//       }
-//     } catch (err) {
-//       console.error('Login error:', err);
-//       alert('An error occurred while logging in.');
-//     }
-//   };
-
-//   return (
-//     <div className="page">
-//       <form className={styles.form} onSubmit={handleSubmit}>
-//         <h2>Login</h2>
-//         <p>
-//           <label><b>Email</b></label>
-//           <input
-//             name="email"
-//             type="email"
-//             value={form.email}
-//             onChange={handleChange}
-//             placeholder="Email"
-//             required
-//             autoComplete="email"
-//           />
-//         </p>
-//         <p>
-//           <label><b>Password</b></label>
-//           <input
-//             name="password"
-//             type="password"
-//             value={form.password}
-//             onChange={handleChange}
-//             placeholder="Password"
-//             required
-//             autoComplete="current-password"
-//           />
-//         </p>
-//         <button type="submit" className={styles['submit-button']}>Login</button>
-//       </form>
-
-//       <footer style={{ background: "#f9f9f9", padding: "2px", marginTop: "4rem" }}>
-//         <p style={{ textAlign: 'center', color: '#666' }}>© 2025 YourSite. All rights reserved.</p>
-//       </footer>
-//     </div>
-//   );
-// }
-
-// export default SignIn;
-
-
-
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styles from './css/SignForm.module.css';
 
 function SignIn({ setIsLoggedIn, setUser }) {
   const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setIsSubmitting(true);
 
     try {
-      const res = await fetch('http://localhost:5000/signin', {
+      const res = await fetch('/signin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-
       const data = await res.json();
 
-      if (res.ok && data.success && data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setUser(data.user);
-        setIsLoggedIn(true);
-        navigate('/');
-      } else {
-        alert(data.message || 'Login failed. Please try again.');
+      if (!res.ok || !data.success || !data.user) {
+        setError(data.error || data.message || 'We couldn’t sign you in. Check your details and try again.');
+        return;
       }
+
+      setUser(data.user);
+      setIsLoggedIn(true);
+      navigate('/');
     } catch (err) {
       console.error('Login error:', err);
-      alert('An error occurred while logging in.');
+      setError('Unable to connect right now. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="page">
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <h2>Login</h2>
-        <p>
-          <label><b>Email</b></label>
-          <input
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="Email"
-            required
-          />
-        </p>
-        <p>
-          <label><b>Password</b></label>
-          <input
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            placeholder="Password"
-            required
-          />
-        </p>
-        <button type="submit" className={styles['submit-button']}>Login</button>
-      </form>
+    <main className={styles.authPage}>
+      <section className={styles.authLayout} aria-labelledby="signin-title">
+        <div className={styles.welcomePanel}>
+          <span className={styles.eyebrow}>DARAZCLONE ACCOUNT</span>
+          <h1>Good to see you again.</h1>
+          <p>Sign in to pick up where you left off and find something you’ll love.</p>
+          <div className={styles.welcomeNote}>
+            <span className={styles.noteIcon} aria-hidden="true">✦</span>
+            <span>Great finds, all in one place.</span>
+          </div>
+        </div>
 
-      <footer style={{ background: "#f9f9f9", padding: "2px", marginTop: "4rem" }}>
-        <p style={{ textAlign: 'center', color: '#666' }}>© 2025 YourSite. All rights reserved.</p>
-      </footer>
-    </div>
+        <div className={styles.formCard}>
+          <div className={styles.formHeading}>
+            <span className={styles.formKicker}>WELCOME BACK</span>
+            <h2 id="signin-title">Sign in</h2>
+            <p>Enter your account details to continue.</p>
+          </div>
+
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <div className={styles.field}>
+              <label htmlFor="signin-email">Email address</label>
+              <input
+                id="signin-email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="signin-password">Password</label>
+              <input
+                id="signin-password"
+                name="password"
+                type="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            {error && <p className={styles.error} role="alert">{error}</p>}
+
+            <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
+              {!isSubmitting && <span aria-hidden="true">→</span>}
+            </button>
+          </form>
+
+          <p className={styles.formFooter}>
+            New to DarazClone? <Link to="/signup">Create an account</Link>
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }
 

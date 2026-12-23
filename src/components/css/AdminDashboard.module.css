@@ -1,0 +1,301 @@
+.adminPage {
+  max-width: 1160px;
+  min-height: 80vh;
+  margin: 0 auto;
+  padding: 100px 28px 64px;
+  color: #242832;
+  background: #f6f7f9;
+}
+
+.pageHeader,
+.sectionHeader,
+.summary,
+.productRow,
+.stockForm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pageHeader {
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.eyebrow,
+.sectionKicker {
+  color: #d84435;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.pageHeader h1 {
+  margin: 8px 0;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  letter-spacing: -0.04em;
+}
+
+.pageHeader p,
+.muted {
+  margin: 0;
+  color: #737984;
+}
+
+.summary {
+  gap: 10px;
+}
+
+.summary span {
+  padding: 12px 16px;
+  border: 1px solid #e8eaf0;
+  border-radius: 10px;
+  background: #fff;
+  color: #6b707a;
+  white-space: nowrap;
+}
+
+.summary strong {
+  color: #242832;
+}
+
+.panel {
+  margin-top: 22px;
+  padding: 26px;
+  border: 1px solid #e8eaf0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(27, 33, 45, 0.04);
+}
+
+.sectionHeader {
+  margin-bottom: 20px;
+}
+
+.sectionHeader h2 {
+  margin: 6px 0 0;
+  font-size: 1.35rem;
+}
+
+.productForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.productForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #424752;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.productForm input,
+.productForm textarea,
+.stockForm input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #dfe2e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #242832;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.productForm input:focus,
+.productForm textarea:focus,
+.stockForm input:focus {
+  border-color: #e64a3c;
+  outline: 3px solid rgba(230, 74, 60, 0.12);
+}
+
+.descriptionField {
+  grid-column: 1 / -1;
+}
+
+.descriptionField textarea {
+  resize: vertical;
+}
+
+.primaryButton,
+.stockForm button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #e94337;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton {
+  justify-self: start;
+}
+
+.primaryButton:hover:not(:disabled),
+.stockForm button:hover {
+  background: #d9362c;
+}
+
+.primaryButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.productList {
+  display: flex;
+  flex-direction: column;
+}
+
+.productRow {
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #eef0f3;
+}
+
+.productDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.productDetails span {
+  color: #737984;
+  font-size: 0.85rem;
+}
+
+.stockForm {
+  gap: 8px;
+}
+
+.stockForm input {
+  width: 86px;
+}
+
+.stockForm button {
+  white-space: nowrap;
+}
+
+.orderTableWrapper {
+  overflow-x: auto;
+}
+
+.orderTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.orderTable th,
+.orderTable td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #eceef1;
+  vertical-align: top;
+}
+
+.orderTable th {
+  background: #f7f8fa;
+  color: #555b66;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.orderTable td:first-child,
+.orderTable td:last-child {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.orderEmail {
+  display: block;
+  margin-top: 4px;
+  color: #777c85;
+}
+
+.orderItems {
+  min-width: 150px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orderItems li + li {
+  margin-top: 5px;
+}
+
+.orderStatus {
+  color: #555b66;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.error,
+.notice {
+  margin: 14px 0;
+  padding: 12px 15px;
+  border-radius: 8px;
+}
+
+.error {
+  background: #fff1f0;
+  color: #a72e27;
+}
+
+.notice {
+  background: #effaf3;
+  color: #276542;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 700px) {
+  .adminPage {
+    padding: 86px 16px 40px;
+  }
+
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .productForm {
+    grid-template-columns: 1fr;
+  }
+
+  .descriptionField {
+    grid-column: auto;
+  }
+
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .productRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stockForm {
+    width: 100%;
+  }
+
+  .stockForm input {
+    flex: 1;
+  }
+}
